@@ -1,6 +1,7 @@
 package game.service;
 
 import game.model.Player;
+import game.model.Title;
 import game.repository.IPlayerRepository;
 import game.service.interfaces.IPlayerService;
 
@@ -40,5 +41,37 @@ public class PlayerService implements IPlayerService {
     @Override
     public void save(Player player) {
         repository.save(player);
+    }
+
+    public void updateLeader(Player[] players) {
+        // Remove current leader title
+        for (Player player : players) {
+            if (player.getTitle() == Title.LEADER) {
+                player.setTitle(Title.NONE);
+            }
+        }
+
+        // Find player with most wins
+        Player leader = null;
+        int maxWins = 0;
+
+        for (Player player : players) {
+            int wins = player.getMultiStats().getWins();
+            if (wins > maxWins) {
+                maxWins = wins;
+                leader = player;
+            }
+        }
+
+        // Assign leader title if someone has wins
+        if (leader != null && maxWins > 0 && leader.getTitle() != Title.CHAMPION) {
+            leader.setTitle(Title.LEADER);
+            save(leader);
+        }
+
+        // Save all players to update removed leader titles
+        for (Player player : players) {
+            save(player);
+        }
     }
 }

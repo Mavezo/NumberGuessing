@@ -7,4 +7,5 @@ public interface IPlayerService {
     void updateBestScore(Player player, int score);
     void resetScore(Player player);
     void save(Player player);
+    void updateLeader(Player[] players);
 }

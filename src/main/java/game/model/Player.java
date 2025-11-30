@@ -5,12 +5,14 @@ public class Player {
     private int bestScore; // Legacy field for backward compatibility
     private final GameStats singleStats;
     private final GameStats multiStats;
+    private Title title;
 
     public Player(String nickname) {
         this.nickname = nickname;
         this.bestScore = Integer.MAX_VALUE;
         this.singleStats = new GameStats();
         this.multiStats = new GameStats();
+        this.title = Title.NONE;
     }
 
     public String getNickname() {
@@ -48,5 +50,48 @@ public class Player {
         bestScore = Integer.MAX_VALUE;
         singleStats.resetAllScores();
         multiStats.resetAllScores();
+    }
+
+    public Title getTitle() {
+        return title;
+    }
+
+    public void setTitle(Title title) {
+        this.title = title;
+    }
+
+    public String getDisplayName() {
+        String crown = title == Title.LEADER || title == Title.CHAMPION ? "👑 " : "";
+        return crown + nickname;
+    }
+
+    public String getColorCode() {
+        return switch (title) {
+            case LEADER -> "\u001B[33m"; // Yellow
+            case CHAMPION -> "\u001B[35m"; // Magenta
+            default -> "\u001B[0m"; // Reset
+        };
+    }
+
+    public static String getResetColor() {
+        return "\u001B[0m";
+    }
+
+    public boolean hasChampionPrivilege() {
+        return title == Title.CHAMPION;
+    }
+
+    public boolean hasLeaderPrivilege() {
+        return title == Title.LEADER || title == Title.CHAMPION;
+    }
+
+    // Champion privilege: bonus attempt in tournaments
+    public int getTournamentBonusAttempts() {
+        return title == Title.CHAMPION ? 1 : 0;
+    }
+
+    // Champion privilege: reduced difficulty in non-tournament modes
+    public int getNonTournamentHintBonus() {
+        return title == Title.CHAMPION ? 2 : 0;
     }
 }

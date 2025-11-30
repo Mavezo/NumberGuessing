@@ -3,6 +3,7 @@ package game.repository;
 import game.model.DifficultyLevel;
 import game.model.GameStats;
 import game.model.Player;
+import game.model.Title;
 
 import java.io.*;
 import java.util.Map;
@@ -38,6 +39,16 @@ public class FilePlayerRepository implements IPlayerRepository {
 
             // Read multi game stats (lines 6-10)
             loadGameStats(reader, player.getMultiStats());
+
+            // Read title (line 11)
+            String titleLine = reader.readLine();
+            if (titleLine != null && !titleLine.isEmpty()) {
+                try {
+                    player.setTitle(Title.valueOf(titleLine));
+                } catch (IllegalArgumentException e) {
+                    player.setTitle(Title.NONE);
+                }
+            }
 
             return player;
         } catch (IOException | NumberFormatException e) {
@@ -104,6 +115,10 @@ public class FilePlayerRepository implements IPlayerRepository {
 
             // Write multi game stats (lines 6-10)
             saveGameStats(writer, player.getMultiStats());
+
+            // Write title (line 11)
+            writer.write(player.getTitle().name());
+            writer.newLine();
 
         } catch (IOException e) {
             throw new RuntimeException("Cannot save player file.", e);

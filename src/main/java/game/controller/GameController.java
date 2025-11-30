@@ -5,6 +5,8 @@ import game.repository.*;
 import game.service.*;
 import game.service.interfaces.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class GameController {
@@ -35,9 +37,10 @@ public class GameController {
                 case 2 -> playReverseMode();
                 case 3 -> playMixedMode();
                 case 4 -> playMultiplayerMode();
-                case 5 -> showStatistics();
-                case 6 -> resetStatistics();
-                case 7 -> {
+                case 5 -> playTournamentMode();
+                case 6 -> showStatistics();
+                case 7 -> resetStatistics();
+                case 8 -> {
                     System.out.println("Goodbye!");
                     return;
                 }
@@ -64,7 +67,7 @@ public class GameController {
 
         System.out.println("\nWelcome players!");
         for (Player p : players) {
-            System.out.println("  - " + p.getNickname());
+            System.out.println("  - " + p.getColorCode() + p.getDisplayName() + Player.getResetColor());
         }
     }
 
@@ -74,9 +77,10 @@ public class GameController {
         System.out.println("2. Reverse Mode (Computer guesses)");
         System.out.println("3. Mixed Mode (Race!)");
         System.out.println("4. Multiplayer Mode (Players compete)");
-        System.out.println("5. Show statistics");
-        System.out.println("6. Reset statistics");
-        System.out.println("7. Exit");
+        System.out.println("5. Tournament Mode (Bracket competition)");
+        System.out.println("6. Show statistics");
+        System.out.println("7. Reset statistics");
+        System.out.println("8. Exit");
     }
 
     private DifficultyLevel selectDifficulty() {
@@ -116,7 +120,8 @@ public class GameController {
         Player selectedPlayer = selectPlayer();
         if (selectedPlayer == null) return;
 
-        System.out.println("\n=== " + selectedPlayer.getNickname() + "'s turn ===");
+        System.out.println("\n=== " + selectedPlayer.getColorCode() + selectedPlayer.getDisplayName() +
+                          Player.getResetColor() + "'s turn ===");
         DifficultyLevel difficulty = selectDifficulty();
         GameSettings settings = new GameSettings(difficulty.getMin(), difficulty.getMax());
         NumberGenerator generator = new NumberGenerator(settings);
@@ -136,7 +141,8 @@ public class GameController {
         Player selectedPlayer = selectPlayer();
         if (selectedPlayer == null) return;
 
-        System.out.println("\n=== " + selectedPlayer.getNickname() + " is thinking of a number for " + computer.getNickname() + " ===");
+        System.out.println("\n=== " + selectedPlayer.getColorCode() + selectedPlayer.getDisplayName() +
+                          Player.getResetColor() + " is thinking of a number for " + computer.getNickname() + " ===");
         DifficultyLevel difficulty = selectDifficulty();
         GameSettings settings = new GameSettings(difficulty.getMin(), difficulty.getMax());
         IGame game = new ReverseGame(settings);
@@ -154,7 +160,8 @@ public class GameController {
         Player selectedPlayer = selectPlayer();
         if (selectedPlayer == null) return;
 
-        System.out.println("\n=== " + selectedPlayer.getNickname() + " vs " + computer.getNickname() + " ===");
+        System.out.println("\n=== " + selectedPlayer.getColorCode() + selectedPlayer.getDisplayName() +
+                          Player.getResetColor() + " vs " + computer.getNickname() + " ===");
         DifficultyLevel difficulty = selectDifficulty();
         GameSettings settings = new GameSettings(difficulty.getMin(), difficulty.getMax());
         NumberGenerator generator = new NumberGenerator(settings);
@@ -195,7 +202,7 @@ public class GameController {
     }
 
     private void showPlayerStats(Player player) {
-        System.out.println("Player: " + player.getNickname());
+        System.out.println("Player: " + player.getColorCode() + player.getDisplayName() + Player.getResetColor());
 
         System.out.println("\nSingle Mode Best Scores:");
         for (DifficultyLevel level : DifficultyLevel.values()) {
@@ -271,7 +278,8 @@ public class GameController {
     }
 
     private boolean offerDifficultyChange(Player winner) {
-        System.out.println("\n" + winner.getNickname() + " won! Do you want to change difficulty? (yes/no)");
+        System.out.println("\n" + winner.getColorCode() + winner.getDisplayName() +
+                          Player.getResetColor() + " won! Do you want to change difficulty? (yes/no)");
         System.out.print("Your choice: ");
         String answer = scanner.nextLine().trim().toLowerCase();
         return answer.equals("yes") || answer.equals("y");
@@ -284,7 +292,8 @@ public class GameController {
 
         System.out.println("\n--- Select Player ---");
         for (int i = 0; i < numPlayers; i++) {
-            System.out.println((i + 1) + ". " + players[i].getNickname());
+            System.out.println((i + 1) + ". " + players[i].getColorCode() +
+                              players[i].getDisplayName() + Player.getResetColor());
         }
         System.out.println("0. Cancel");
 
@@ -328,11 +337,13 @@ public class GameController {
                 Player player = players[i];
                 attempts[i]++;
 
-                System.out.println("\n" + player.getNickname() + "'s turn (Attempt #" + attempts[i] + "):");
+                System.out.println("\n" + player.getColorCode() + player.getDisplayName() +
+                                  Player.getResetColor() + "'s turn (Attempt #" + attempts[i] + "):");
                 int guess = readInt("Enter your guess: ");
 
                 if (guess == targetNumber) {
-                    System.out.println("Correct! " + player.getNickname() + " found it in " + attempts[i] + " attempts!");
+                    System.out.println("Correct! " + player.getColorCode() + player.getDisplayName() +
+                                      Player.getResetColor() + " found it in " + attempts[i] + " attempts!");
                     winner = player;
                     break;
                 } else if (guess < targetNumber) {
@@ -346,7 +357,8 @@ public class GameController {
         }
 
         if (winner != null) {
-            System.out.println("\n=== WINNER: " + winner.getNickname() + " ===");
+            System.out.println("\n=== WINNER: " + winner.getColorCode() + winner.getDisplayName() +
+                              Player.getResetColor() + " ===");
             winner.getMultiStats().incrementWins();
             winner.getMultiStats().updateBestScore(difficulty, attempts[getPlayerIndex(winner)]);
 
@@ -357,6 +369,9 @@ public class GameController {
                 playerService.save(player);
             }
 
+            // Update leader after multiplayer game
+            playerService.updateLeader(players);
+
             if (offerDifficultyChange(winner)) {
                 selectDifficulty();
             }
@@ -364,6 +379,210 @@ public class GameController {
 
         if (askPlayAgain()) {
             playMultiplayerMode();
+        }
+    }
+
+    private void playTournamentMode() {
+        if (numPlayers < 2) {
+            System.out.println("Tournament mode requires at least 2 players!");
+            return;
+        }
+
+        // Check if current champion is participating
+        Player currentChampion = null;
+        for (Player player : players) {
+            if (player.hasChampionPrivilege()) {
+                currentChampion = player;
+                break;
+            }
+        }
+
+        // Select tournament mode
+        System.out.println("\n=== TOURNAMENT SETUP ===");
+        System.out.println("1. Best of 1 (BO1)");
+        System.out.println("2. Best of 3 (BO3)");
+        System.out.println("3. Best of 5 (BO5)");
+        int modeChoice = readInt("Select tournament mode: ");
+
+        TournamentMode mode = switch (modeChoice) {
+            case 1 -> TournamentMode.BO1;
+            case 2 -> TournamentMode.BO3;
+            case 3 -> TournamentMode.BO5;
+            default -> {
+                System.out.println("Invalid choice! Defaulting to BO1.");
+                yield TournamentMode.BO1;
+            }
+        };
+
+        // Select players for tournament
+        List<Player> participants = selectTournamentParticipants();
+        if (participants.size() < 2) {
+            System.out.println("Tournament requires at least 2 participants!");
+            return;
+        }
+
+        // Create tournament
+        Tournament tournament = new Tournament(participants, mode);
+        DifficultyLevel difficulty = selectDifficulty();
+
+        System.out.println("\n=== TOURNAMENT BRACKET: " + mode.getDisplayName() + " ===");
+        System.out.println("Participants: " + participants.size());
+        for (Player p : participants) {
+            System.out.println("  - " + p.getDisplayName());
+        }
+
+        // Run tournament
+        while (!tournament.isFinished()) {
+            tournament.setupNextRound();
+            System.out.println("\n=== " + tournament.getRoundName() + " ===");
+
+            for (TournamentMatch match : tournament.getCurrentRoundMatches()) {
+                playTournamentMatch(match, difficulty);
+            }
+
+            tournament.advanceToNextRound();
+        }
+
+        // Tournament finished
+        Player tournamentWinner = tournament.getWinner();
+        if (tournamentWinner != null) {
+            System.out.println("\n╔═══════════════════════════════════╗");
+            System.out.println("║   TOURNAMENT CHAMPION!            ║");
+            System.out.println("╚═══════════════════════════════════╝");
+            System.out.println(tournamentWinner.getColorCode() + tournamentWinner.getDisplayName() + Player.getResetColor());
+
+            // Award champion title
+            if (currentChampion != null && currentChampion != tournamentWinner) {
+                currentChampion.setTitle(Title.NONE);
+                playerService.save(currentChampion);
+                System.out.println("\n" + currentChampion.getNickname() + " has lost the champion title!");
+            }
+
+            tournamentWinner.setTitle(Title.CHAMPION);
+            playerService.save(tournamentWinner);
+            System.out.println("\n" + tournamentWinner.getNickname() + " is now the CHAMPION! 🏆");
+        }
+
+        if (askPlayAgain()) {
+            playTournamentMode();
+        }
+    }
+
+    private List<Player> selectTournamentParticipants() {
+        List<Player> participants = new ArrayList<>();
+
+        while (true) {
+            System.out.println("\n--- Select Tournament Participants ---");
+
+            for (int i = 0; i < numPlayers; i++) {
+                System.out.println((i + 1) + ". " + players[i].getDisplayName() +
+                                  (participants.contains(players[i]) ? " [SELECTED]" : ""));
+            }
+            System.out.println("0. Start tournament (" + participants.size() + " players selected)");
+
+            int choice = readInt("Your choice: ");
+
+            if (choice == 0) {
+                break;
+            }
+
+            if (choice < 1 || choice > numPlayers) {
+                System.out.println("Invalid choice!");
+                continue;
+            }
+
+            Player selected = players[choice - 1];
+            if (participants.contains(selected)) {
+                participants.remove(selected);
+                System.out.println(selected.getNickname() + " removed from tournament.");
+            } else {
+                participants.add(selected);
+                System.out.println(selected.getDisplayName() + " added to tournament.");
+            }
+        }
+
+        return participants;
+    }
+
+    private void playTournamentMatch(TournamentMatch match, DifficultyLevel difficulty) {
+        Player p1 = match.getPlayer1();
+        Player p2 = match.getPlayer2();
+
+        System.out.println("\n--- Match: " + p1.getDisplayName() + " vs " + p2.getDisplayName() + " ---");
+
+        while (!match.isFinished()) {
+            System.out.println("\nGame " + (match.getPlayer1Wins() + match.getPlayer2Wins() + 1) +
+                              " (Score: " + match.getScoreDisplay() + ")");
+
+            Player gameWinner = playTournamentGame(p1, p2, difficulty);
+            match.recordWin(gameWinner);
+
+            System.out.println(gameWinner.getColorCode() + gameWinner.getDisplayName() +
+                              " wins this game!" + Player.getResetColor());
+        }
+
+        Player matchWinner = match.getWinner();
+        System.out.println("\n>>> MATCH WINNER: " + matchWinner.getColorCode() +
+                          matchWinner.getDisplayName() + Player.getResetColor() +
+                          " (Score: " + match.getScoreDisplay() + ") <<<");
+
+        matchWinner.getMultiStats().incrementWins();
+        Player loser = (matchWinner == p1) ? p2 : p1;
+        loser.getMultiStats().incrementLosses();
+
+        playerService.save(p1);
+        playerService.save(p2);
+    }
+
+    private Player playTournamentGame(Player p1, Player p2, DifficultyLevel difficulty) {
+        GameSettings settings = new GameSettings(difficulty.getMin(), difficulty.getMax());
+        NumberGenerator generator = new NumberGenerator(settings);
+        int targetNumber = generator.generate();
+
+        System.out.println("Range: " + settings.getMin() + " - " + settings.getMax());
+
+        int[] attempts = new int[2];
+        Player[] players = {p1, p2};
+
+        // Champion privilege: bonus attempts
+        int[] bonusAttempts = {p1.getTournamentBonusAttempts(), p2.getTournamentBonusAttempts()};
+
+        while (true) {
+            for (int i = 0; i < 2; i++) {
+                Player player = players[i];
+                attempts[i]++;
+
+                System.out.println("\n" + player.getColorCode() + player.getDisplayName() +
+                                  Player.getResetColor() + "'s turn (Attempt #" + attempts[i] + "):");
+
+                if (bonusAttempts[i] > 0) {
+                    System.out.println("[CHAMPION PRIVILEGE: " + bonusAttempts[i] + " bonus hint(s) remaining]");
+                }
+
+                int guess = readInt("Enter your guess: ");
+
+                if (guess == targetNumber) {
+                    System.out.println("Correct! " + player.getDisplayName() + " found it in " +
+                                      attempts[i] + " attempts!");
+                    player.getMultiStats().updateBestScore(difficulty, attempts[i]);
+                    return player;
+                } else if (guess < targetNumber) {
+                    System.out.println("Higher!");
+                } else {
+                    System.out.println("Lower!");
+                }
+
+                // Use champion privilege hint
+                if (bonusAttempts[i] > 0 && guess != targetNumber) {
+                    bonusAttempts[i]--;
+                    int range = Math.abs(guess - targetNumber);
+                    if (range <= 10) {
+                        System.out.println("[CHAMPION HINT: Very close!]");
+                    } else if (range <= 50) {
+                        System.out.println("[CHAMPION HINT: Getting warmer!]");
+                    }
+                }
+            }
         }
     }
 

@@ -6,7 +6,7 @@ import game.service.*;
 import game.service.interfaces.*;
 
 public class Main {
-    public static void main(String[] args) {
+    static void main() {
         GameSettings settings = ConfigLoader.loadSettings();
         NumberGenerator generator = new NumberGenerator(settings);
 

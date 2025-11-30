@@ -1,7 +1,5 @@
 package game.service;
 
-import game.service.GameSettings;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;

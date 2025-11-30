@@ -59,8 +59,9 @@ public class FilePlayerRepository implements IPlayerRepository {
     }
 
     private void loadGameStats(BufferedReader reader, GameStats stats) throws IOException {
-        // Read best scores for each difficulty
+        // Read best scores for each difficulty (excluding CUSTOM)
         for (DifficultyLevel level : DifficultyLevel.values()) {
+            if (level == DifficultyLevel.CUSTOM) continue;
             String line = reader.readLine();
             if (line != null && !line.isEmpty()) {
                 int score = Integer.parseInt(line);
@@ -110,9 +111,10 @@ public class FilePlayerRepository implements IPlayerRepository {
     }
 
     private void saveGameStats(BufferedWriter writer, GameStats stats) throws IOException {
-        // Write best scores for each difficulty
+        // Write best scores for each difficulty (excluding CUSTOM)
         Map<DifficultyLevel, Integer> scores = stats.getAllBestScores();
         for (DifficultyLevel level : DifficultyLevel.values()) {
+            if (level == DifficultyLevel.CUSTOM) continue;
             writer.write(String.valueOf(scores.get(level)));
             writer.newLine();
         }

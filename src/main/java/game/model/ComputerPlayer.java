@@ -1,17 +1,18 @@
 package game.model;
 
 public class ComputerPlayer {
-    private static final String COMPUTER_NICKNAME = "COMPUTER";
+    private final String nickname;
     private final GameStats singleStats;
     private final GameStats multiStats;
 
-    public ComputerPlayer() {
+    public ComputerPlayer(String nickname) {
+        this.nickname = nickname;
         this.singleStats = new GameStats();
         this.multiStats = new GameStats();
     }
 
     public String getNickname() {
-        return COMPUTER_NICKNAME;
+        return nickname;
     }
 
     public GameStats getSingleStats() {

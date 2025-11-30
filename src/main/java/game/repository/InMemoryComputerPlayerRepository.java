@@ -7,7 +7,7 @@ public class InMemoryComputerPlayerRepository implements IComputerPlayerReposito
     private final ComputerPlayer computer;
 
     public InMemoryComputerPlayerRepository() {
-        this.computer = new ComputerPlayer();
+        this.computer = new ComputerPlayer("AI-Bot");
     }
 
     @Override

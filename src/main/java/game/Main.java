@@ -7,13 +7,11 @@ import game.service.interfaces.*;
 
 public class Main {
     static void main() {
-        GameSettings settings = ConfigLoader.loadSettings();
-        NumberGenerator generator = new NumberGenerator(settings);
+        IPlayerRepository playerRepo = new FilePlayerRepository();
+        IPlayerService playerService = new PlayerService(playerRepo);
 
-        IGame game = new Game(generator, settings);
-        IPlayerRepository repo = new FilePlayerRepository();
-        IPlayerService playerService = new PlayerService(repo);
+        IComputerPlayerRepository computerRepo = new InMemoryComputerPlayerRepository();
 
-        new GameController(playerService, game).start();
+        new GameController(playerService, computerRepo).start();
     }
 }

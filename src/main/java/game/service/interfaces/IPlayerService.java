@@ -6,4 +6,5 @@ public interface IPlayerService {
     Player getOrCreatePlayer(String nickname);
     void updateBestScore(Player player, int score);
     void resetScore(Player player);
+    void save(Player player);
 }

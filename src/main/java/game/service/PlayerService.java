@@ -36,4 +36,9 @@ public class PlayerService implements IPlayerService {
         repository.save(player);
         System.out.println("Best score has been reset!");
     }
+
+    @Override
+    public void save(Player player) {
+        repository.save(player);
+    }
 }

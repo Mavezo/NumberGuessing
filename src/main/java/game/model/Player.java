@@ -2,20 +2,22 @@ package game.model;
 
 public class Player {
     private final String nickname;
-    private int bestScore;
+    private int bestScore; // Legacy field for backward compatibility
+    private final GameStats singleStats;
+    private final GameStats multiStats;
 
     public Player(String nickname) {
         this.nickname = nickname;
-        // Using Integer.MAX_VALUE as the default value to indicate that the player hasn't played yet
-        // This works because any real game result will always be much smaller
-        // allowing us to easily check if a best score exists by comparing it to Integer.MAX_VALUE
         this.bestScore = Integer.MAX_VALUE;
+        this.singleStats = new GameStats();
+        this.multiStats = new GameStats();
     }
 
     public String getNickname() {
         return nickname;
     }
 
+    // Legacy methods for backward compatibility
     public int getBestScore() {
         return bestScore;
     }
@@ -30,5 +32,21 @@ public class Player {
 
     public void resetScore() {
         bestScore = Integer.MAX_VALUE;
+    }
+
+    // New methods for single game stats
+    public GameStats getSingleStats() {
+        return singleStats;
+    }
+
+    // New methods for multi game stats
+    public GameStats getMultiStats() {
+        return multiStats;
+    }
+
+    public void resetAllStats() {
+        bestScore = Integer.MAX_VALUE;
+        singleStats.resetAllScores();
+        multiStats.resetAllScores();
     }
 }
